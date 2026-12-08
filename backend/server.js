@@ -19,8 +19,20 @@ const server = http.createServer((request, response) => {
     response.end(scriptContent);
   } else if (request.method === "POST" && request.url === "/api/urls") {
     console.log("POST/api/urls received");
+
+    let body = "";
+    // const data = "";
+    request.on("data", (chunk) => {
+      body += chunk;
+    });
+    request.on("end", () => {
+      console.log("complete request body : " + body);
+      const respBody = JSON.parse(body);
+      console.log("Original URL : ", respBody.originalUrl);
+    });
+
     response.statusCode = 200;
-    response.end("POST Received");
+    response.end("POST Received ");
   } else {
     response.statusCode = 404;
     console.log(request.method, request.url);
