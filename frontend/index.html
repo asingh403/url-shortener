@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>URL Shortener</title>
+  </head>
+  <body>
+    <h1>URL Shortener</h1>
+    <p>Convert long URLs into short, easy-to-share links.</p>
+
+    <form id="url-form">
+      <label for="original-url">Enter a long URL</label>
+      <input
+        type="url"
+        id="original-url"
+        name="originalUrl"
+        placeholder="[https://example.com/very-long-url](https://example.com/very-long-url)"
+        required
+      />
+      <button type="submit">Shorten URL</button>
+    </form>
+    <script src="script.js"></script>
+  </body>
+</html>
