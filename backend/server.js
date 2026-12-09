@@ -21,18 +21,37 @@ const server = http.createServer((request, response) => {
     console.log("POST/api/urls received");
 
     let body = "";
-    // const data = "";
     request.on("data", (chunk) => {
       body += chunk;
     });
     request.on("end", () => {
       console.log("complete request body : " + body);
-      const respBody = JSON.parse(body);
-      console.log("Original URL : ", respBody.originalUrl);
+      try {
+        const respBody = JSON.parse(body);
+        const parsedUrl = new URL (respBody.originalUrl);
+        const allowedProtocols = ["http:", "https:"];
+
+        console.log("Parsed protocol:", parsedUrl.protocol);
+        console.log("Is allowed:", allowedProtocols.includes(parsedUrl.protocol));
+
+        if(!allowedProtocols.includes(parsedUrl.protocol)){
+          response.statusCode = 400;
+          response.end("Unsupported URL protocol");
+          return;
+        }
+
+        console.log("Original URL : ", respBody.originalUrl);
+        
+        response.statusCode = 200;
+        response.end("POST received");
+      } catch (error) {
+        response.statusCode = 400;
+        response.end("Invalid JSON");
+      }
     });
 
-    response.statusCode = 200;
-    response.end("POST Received ");
+    // response.statusCode = 200;
+    // response.end("POST Received ");
   } else {
     response.statusCode = 404;
     console.log(request.method, request.url);
