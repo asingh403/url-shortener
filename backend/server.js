@@ -45,6 +45,7 @@ const server = http.createServer((request, response) => {
         response.statusCode = 200;
         response.end("POST received");
       } catch (error) {
+        console.log("Error name:", error.name);
         response.statusCode = 400;
         response.end("Invalid JSON");
       }
