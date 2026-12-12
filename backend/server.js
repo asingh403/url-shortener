@@ -2,6 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const { stringify } = require("querystring");
 const { error } = require("console");
+const nodecrypto = require("node:crypto");
 
 const server = http.createServer((request, response) => {
   console.log(request.method, request.url);
@@ -56,6 +57,9 @@ const server = http.createServer((request, response) => {
       }
 
       console.log("Is allowed:", allowedProtocols.includes(parsedUrl.protocol));
+      const shortCode = urlShortCode();
+      console.log(`the short code is ${shortCode} `);
+
       response.statusCode = 200;
       response.end("POST received");
     });
@@ -65,5 +69,10 @@ const server = http.createServer((request, response) => {
     console.log("Not Found route executed");
     response.end("Not Found");
   }
+
+  const urlShortCode = function urlBase64ShortCd() {
+    const shortCode = nodecrypto.randomBytes(6).toString("base64url");
+    return shortCode;
+  };
 });
 server.listen(3000);
