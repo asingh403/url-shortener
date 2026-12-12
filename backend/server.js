@@ -1,6 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const { stringify } = require("querystring");
+const { error } = require("console");
 
 const server = http.createServer((request, response) => {
   console.log(request.method, request.url);
@@ -26,33 +27,38 @@ const server = http.createServer((request, response) => {
     });
     request.on("end", () => {
       console.log("complete request body : " + body);
+      let respBody;
       try {
-        const respBody = JSON.parse(body);
-        const parsedUrl = new URL (respBody.originalUrl);
-        const allowedProtocols = ["http:", "https:"];
-
-        console.log("Parsed protocol:", parsedUrl.protocol);
-        console.log("Is allowed:", allowedProtocols.includes(parsedUrl.protocol));
-
-        if(!allowedProtocols.includes(parsedUrl.protocol)){
-          response.statusCode = 400;
-          response.end("Unsupported URL protocol");
-          return;
-        }
-
-        console.log("Original URL : ", respBody.originalUrl);
-        
-        response.statusCode = 200;
-        response.end("POST received");
+        respBody = JSON.parse(body);
       } catch (error) {
-        console.log("Error name:", error.name);
         response.statusCode = 400;
-        response.end("Invalid JSON");
+        response.end("==== INVALID JSON ====");
+        return;
       }
-    });
 
-    // response.statusCode = 200;
-    // response.end("POST Received ");
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(respBody.originalUrl);
+        console.log("Parsed protocol:", parsedUrl.protocol);
+      } catch (error) {
+        response.statusCode = 400;
+        response.end("Invalid URL :: " + error);
+        return;
+      }
+
+      const allowedProtocols = ["http:", "https:"];
+      console.log("==== " + allowedProtocols);
+
+      if (!allowedProtocols.includes(parsedUrl.protocol)) {
+        response.statusCode = 400;
+        response.end("Unsupported URL protocol");
+        return;
+      }
+
+      console.log("Is allowed:", allowedProtocols.includes(parsedUrl.protocol));
+      response.statusCode = 200;
+      response.end("POST received");
+    });
   } else {
     response.statusCode = 404;
     console.log(request.method, request.url);
