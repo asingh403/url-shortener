@@ -3,6 +3,8 @@ const fs = require("fs");
 const { stringify } = require("querystring");
 const { error } = require("console");
 const nodecrypto = require("node:crypto");
+const urlMappings = new Map();
+// let respBody;
 
 const server = http.createServer((request, response) => {
   console.log(request.method, request.url);
@@ -36,8 +38,8 @@ const server = http.createServer((request, response) => {
         response.end("==== INVALID JSON ====");
         return;
       }
-
       let parsedUrl;
+
       try {
         parsedUrl = new URL(respBody.originalUrl);
         console.log("Parsed protocol:", parsedUrl.protocol);
@@ -58,7 +60,14 @@ const server = http.createServer((request, response) => {
 
       console.log("Is allowed:", allowedProtocols.includes(parsedUrl.protocol));
       const shortCode = urlShortCode();
+
       console.log(`the short code is ${shortCode} `);
+      
+      let newSortCode = retry(shortCode);
+      urlMappings.set(newSortCode, parsedUrl.toString());
+      console.log(`Original url :: ${parsedUrl.toString()}`);
+
+      console.log("list of Map :: ", urlMappings);
 
       response.statusCode = 200;
       response.end("POST received");
@@ -73,6 +82,21 @@ const server = http.createServer((request, response) => {
   const urlShortCode = function urlBase64ShortCd() {
     const shortCode = nodecrypto.randomBytes(6).toString("base64url");
     return shortCode;
+  };
+
+  const retry = function retrySrtCode(code) {
+    const maxRetry = 3;
+    let retryCounter = 0;
+    while (urlMappings.has(code) && retryCounter < maxRetry) {
+      code = urlShortCode();
+      retryCounter++;
+
+    }
+
+    if(!urlMappings.has(code)){
+      return code;
+    }
+    return null;
   };
 });
 server.listen(3000);
