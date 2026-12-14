@@ -4,7 +4,6 @@ const { stringify } = require("querystring");
 const { error } = require("console");
 const nodecrypto = require("node:crypto");
 const urlMappings = new Map();
-// let respBody;
 
 const server = http.createServer((request, response) => {
   console.log(request.method, request.url);
@@ -62,15 +61,22 @@ const server = http.createServer((request, response) => {
       const shortCode = urlShortCode();
 
       console.log(`the short code is ${shortCode} `);
-      
-      let newSortCode = retry(shortCode);
-      urlMappings.set(newSortCode, parsedUrl.toString());
-      console.log(`Original url :: ${parsedUrl.toString()}`);
 
-      console.log("list of Map :: ", urlMappings);
+      const newSortCode = retry(shortCode);
 
-      response.statusCode = 200;
-      response.end("POST received");
+      // if (newSortCode === null) {
+      if (typeof newSortCode !== "string") {
+        response.statusCode = 500;
+        response.end("=== INTERNAL SERVER ERROR ===");
+      } else {
+        urlMappings.set(newSortCode, parsedUrl.toString());
+        console.log(`Original url :: ${parsedUrl.toString()}`);
+
+        console.log("list of Map :: ", urlMappings);
+
+        response.statusCode = 201;
+        response.end("POST received");
+      }
     });
   } else {
     response.statusCode = 404;
@@ -90,10 +96,9 @@ const server = http.createServer((request, response) => {
     while (urlMappings.has(code) && retryCounter < maxRetry) {
       code = urlShortCode();
       retryCounter++;
-
     }
 
-    if(!urlMappings.has(code)){
+    if (!urlMappings.has(code)) {
       return code;
     }
     return null;
